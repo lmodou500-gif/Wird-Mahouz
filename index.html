@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Wird Mahouz</title>
+<meta name="claude:search" content="Application Wird Mahouz : suivez pas à pas les trois wirds Kaamil, Khatim et Khafif avec compteur, étapes précédente/suivante, créneaux horaires, suivi et rattrapage, horaires de prière et boussole Qibla.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f3ec;--card:#fff;--tx:#1d2a24;--mu:#6b766f;--ac:#1f6b4f;--ac2:#e6f2ec;--bd:#ddd8cc;--wa:#b4531f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a16;--card:#1b2620;--tx:#eae8df;--mu:#98a49c;--ac:#4cc08f;--ac2:#1f3329;--bd:#2c3a32;--wa:#f09a62;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a16;--card:#1b2620;--tx:#eae8df;--mu:#98a49c;--ac:#4cc08f;--ac2:#1f3329;--bd:#2c3a32;--wa:#f09a62;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px system-ui,sans-serif;min-height:100vh;padding-bottom:76px}
+header{padding:16px 16px 4px}h1{margin:0;font-size:22px;color:var(--ac)}.sub{color:var(--mu);font-size:13px}
+main{padding:12px 16px;max-width:640px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 6px}.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:10px 14px}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;border-radius:0;background:none;color:var(--mu);padding:12px 4px;font-size:13px}nav button.on{color:var(--ac);font-weight:700}
+.ar{font-family:Amiri,'Traditional Arabic',serif;direction:rtl;text-align:center;font-size:26px;line-height:2;margin:10px 0}
+.bar{height:6px;background:var(--ac2);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.cnt{width:100%;height:120px;font-size:44px;font-weight:700;background:var(--ac2);color:var(--ac);border-color:var(--ac);margin:10px 0}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--ac2);color:var(--ac)}.tag.w{background:transparent;border:1px solid var(--wa);color:var(--wa)}
+.mu{color:var(--mu);font-size:14px}.hi{border-color:var(--ac);background:var(--ac2)}
+#dial{width:240px;height:240px;margin:10px auto;position:relative;border:3px solid var(--bd);border-radius:50%}
+#arrow{position:absolute;inset:0;transition:transform .2s}#arrow b{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:34px;color:var(--ac)}
+#arrow:after{content:"";position:absolute;left:50%;top:48px;bottom:50%;width:4px;margin-left:-2px;background:var(--ac);border-radius:2px}
+.n{position:absolute;font-weight:700;color:var(--mu)}
+</style></head><body>
+<header><h1>Wird Mahouz</h1><div class="sub" id="loc"></div></header>
+<main id="v"></main>
+<nav><button data-t="w">Wirds</button><button data-t="s">Suivi</button><button data-t="p">Prières</button><button data-t="q">Qibla</button></nav>
+<script>
+const A=[[1,'أعوذ بالله من الشيطان الرجيم','Isti‘âdha'],[1,'وإني أعيذها بك وذريتها من الشيطان الرجيم','Isti‘âdha (2)'],[1,'رب أعوذ بك من همزات الشياطين وأعوذ بك رب أن يحضرون','Isti‘âdha (3)'],[3,'أعوذ بكلمات الله التامات من شر ما خلق','Kalimât tâmmât'],[1,'بسم الله الرحمن الرحيم','Basmala'],[3,'بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم','Bismillâhi lladhî lâ yadurru']];
+const B=[[3,'بسم الله ما شاء الله لا يسوق الخير إلا الله، بسم الله ما شاء الله لا يصرف السوء إلا الله، بسم الله ما شاء الله ما بكم من نعمة فمن الله، بسم الله ما شاء الله لا قوة إلا بالله','Mâ shâ’a Llâh'],[3,'بسم الله ما شاء الله كان، أعوذ بالله الذي شأنه عظيم البرهان شديد السلطان من الشيطان','Mâ shâ’a Llâh kâna']];
+const FAT='بسم الله الرحمن الرحيم، الحمد لله رب العالمين، الرحمن الرحيم، مالك يوم الدين، إياك نعبد وإياك نستعين، اهدنا الصراط المستقيم، صراط الذين أنعمت عليهم غير المغضوب عليهم ولا الضالين';
+const KUR='الله لا إله إلا هو الحي القيوم لا تأخذه سنة ولا نوم، له ما في السماوات وما في الأرض، من ذا الذي يشفع عنده إلا بإذنه، يعلم ما بين أيديهم وما خلفهم ولا يحيطون بشيء من علمه إلا بما شاء، وسع كرسيه السماوات والأرض ولا يؤوده حفظهما وهو العلي العظيم';
+const LAQ='لقد جاءكم رسول من أنفسكم عزيز عليه ما عنتم حريص عليكم بالمؤمنين رؤوف رحيم، فإن تولوا فقل حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم';
+const INN=[1,'إن وليي الله الذي نزل الكتاب وهو يتولى الصالحين','Inna waliyya Llâh'],FAW=[1,'وأفوض أمري إلى الله إن الله بصير بالعباد','Wa ufawwiḍu amrî'];
+const HSB='حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم',IST='أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم',LAI='لا إله إلا الله سيدنا محمد رسول الله صلى الله عليه وآله وصحبه وسلم',FTH='اللهم صل على سيدنا محمد الفاتح لما أغلق والخاتم لما سبق ناصر الحق بالحق والهادي إلى صراطك المستقيم وعلى آله حق قدره ومقداره العظيم',WAH='لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، يحيي ويميت وهو حي لا يموت، بيده الخير وهو على كل شيء قدير';
+const SAL='اللهم صل وسلم وبارك على سيدنا محمد وعلى آله وصحبه',BAS='وبشر الذين آمنوا وعملوا الصالحات أن لهم جنات تجري من تحتها الأنهار كلما رزقوا منها من ثمرة رزقا قالوا هذا الذي رزقنا من قبل وأتوا به متشابها ولهم فيها أزواج مطهرة وهم فيها خالدون',SUB='سبحان ربك رب العزة عما يصفون وسلام على المرسلين والحمد لله رب العالمين';
+const FAL='قل أعوذ برب الفلق من شر ما خلق ومن شر غاسق إذا وقب ومن شر النفاثات في العقد ومن شر حاسد إذا حسد',NAS='قل أعوذ برب الناس ملك الناس إله الناس من شر الوسواس الخناس الذي يوسوس في صدور الناس من الجنة والناس';
+const PRE=[1,'اللهم صل وسلم وبارك على سيدنا محمد وآله وصحبه','Du‘â avant le wird (texte complet dans le PDF)'],POST=[1,'اللهم صل وسلم وبارك على سيدنا محمد وآله وصحبه، آمين يا رب العالمين','Du‘â de clôture (texte complet dans le PDF)'];
+const W={
+kaamil:{n:'Al-Kaamil',k:'kf',s:[PRE,...A,...B,[3,'آمنت بالله وكفرت بالجبت والطاغوت واستمسكت بالعروة الوثقى لا انفصام لها والله سميع عليم','Âmantu billâh'],[3,'وإلهكم إله واحد لا إله إلا هو الرحمن الرحيم','Wa ilâhukum ilâhun wâḥid'],[3,'الله لا إله إلا هو الحي القيوم','Allâhu lâ ilâha illâ Huwa'],[1,FAT,'Al-Fâtiḥa'],[20,'لا إله إلا الله','Lâ ilâha illa Llâh'],[1,KUR,'Âyat al-Kursî'],[1,'شهد الله أنه لا إله إلا هو والملائكة وأولو العلم قائما بالقسط لا إله إلا هو العزيز الحكيم','Shahida Llâh'],[1,'قل اللهم مالك الملك … بغير حساب','Qul Allâhumma Mâlika l-mulk (suite dans le PDF)'],INN,[1,LAQ,'Laqad jâ’akum'],FAW,[200,'حسبنا الله ونعم الوكيل','Ḥasbunâ Llâh'],[7,HSB,'Ḥasbiya Llâh'],[70,IST,'Istighfâr'],[100,'اللهم صل على سيدنا محمد النبي الأمي وعلى آله وصحبه وسلم تسليما','Ṣalât ‘alâ n-Nabî'],[50,LAI,'Lâ ilâha illa Llâh Muḥammadun Rasûlu Llâh'],[10,WAH,'Lâ ilâha illa Llâh waḥdahu'],[100,FTH,'Ṣalât al-Fâtiḥ'],[1,FAL,'Al-Falaq'],[1,NAS,'An-Nâs'],[1,'يا كريم يا لطيف يا أحد','Noms divins (voir le PDF)'],[1,SAL,'Ṣalât'],[1,BAS,'Wa bashshir'],[1,SUB,'Subḥâna rabbika'],POST]},
+khafif:{n:'Al-Khafîf',k:'kf',s:[PRE,...A,...B,[1,KUR,'Âyat al-Kursî'],[1,LAQ,'Laqad jâ’akum'],INN,FAW,[70,HSB,'Ḥasbiya Llâh'],[70,IST,'Istighfâr'],[50,LAI,'Lâ ilâha illa Llâh Muḥammadun Rasûlu Llâh'],[100,FTH,'Ṣalât al-Fâtiḥ'],[10,WAH,'Lâ ilâha illa Llâh waḥdahu'],[1,SAL,'Ṣalât'],[1,'يا كريم','Yâ Karîm (voir le PDF)'],[1,BAS,'Wa bashshir'],[1,SUB,'Subḥâna rabbika'],POST]},
+khatim:{n:'Al-Khâtim',k:'kh',s:[PRE,...A.slice(0,4),[1,'بسم الله الرحمن الرحيم','Basmala'],[3,A[5][1],A[5][2]],[1,FAT,'Al-Fâtiḥa'],[1,LAQ,'Laqad jâ’akum (suite : Ḥasbiya Llâh ×60 ci-après)'],[60,HSB,'Ḥasbiya Llâh'],[1,'إن كانت إلا صيحة واحدة فإذا هم خامدون','Yâ-Sîn 29'],[1,'الذين كفروا وصدوا عن سبيل الله أضل أعمالهم، والذين آمنوا وعملوا الصالحات وآمنوا بما نزل على محمد وهو الحق من ربهم كفر عنهم سيئاتهم وأصلح بالهم','Muḥammad 1-2'],[3,'سيهزم الجمع ويولون الدبر','Sayuhzamu l-jam‘'],[1,'فلا أقسم بمواقع النجوم وإنه لقسم لو تعلمون عظيم','Fa-lâ uqsimu'],[1,'فأتاهم الله من حيث لم يحتسبوا','Fa-atâhumu Llâh'],[1,'ألم تر كيف فعل ربك بأصحاب الفيل ألم يجعل كيدهم في تضليل وأرسل عليهم طيرا أبابيل ترميهم بحجارة من سجيل فجعلهم كعصف مأكول','Al-Fîl'],[1,'قل يا أيها الكافرون لا أعبد ما تعبدون ولا أنتم عابدون ما أعبد ولا أنا عابد ما عبدتم ولا أنتم عابدون ما أعبد لكم دينكم ولي دين','Al-Kâfirûn'],[1,SUB,'Subḥâna rabbika'],POST]}};
+const SES={kf:['1 h avant Fajr → Asr','Asr → Fajr (lendemain)'],kh:['Dhuhr → Maghrib','Maghrib → Fajr (lendemain)']};
+const $=s=>document.querySelector(s),ls={g(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let pos=ls.g('wm_pos',{lat:48.8566,lng:2.3522,def:1}),log=ls.g('wm_log',{}),since=ls.g('wm_since',0),run=ls.g('wm_run',null),tab='w',hd=null;
+if(!since){since=Date.now();ls.s('wm_since',since)}
+const R=Math.PI/180,sn=x=>Math.sin(x*R),cs=x=>Math.cos(x*R),f2=n=>String(n).padStart(2,'0');
+const hm=t=>{const d=new Date(t);return f2(d.getHours())+':'+f2(d.getMinutes())};
+const dk=d=>d.getFullYear()+'-'+f2(d.getMonth()+1)+'-'+f2(d.getDate());
+function times(dt){const y=dt.getFullYear(),m=dt.getMonth(),d=dt.getDate(),jd=Date.UTC(y,m,d,12)/864e5+2440587.5-2451545,g=(357.529+.98560028*jd)%360,q=(280.459+.98564736*jd)%360,L=q+1.915*sn(g)+.02*sn(2*g),e=23.439-3.6e-7*jd;
+let ra=Math.atan2(cs(e)*sn(L),cs(L))/R/15;ra=(ra%24+24)%24;let eq=q/15-ra;eq=((eq+12)%24+24)%24-12;const dec=Math.asin(sn(e)*sn(L))/R,tz=-new Date(y,m,d,12).getTimezoneOffset()/60,noon=12+tz-pos.lng/15-eq,la=pos.lat;
+const T=a=>Math.acos((-sn(a)-sn(la)*sn(dec))/(cs(la)*cs(dec)))/R/15,A_=Math.atan(1/(1+Math.tan(Math.abs(la-dec)*R)))/R,asr=noon+Math.acos((sn(A_)-sn(la)*sn(dec))/(cs(la)*cs(dec)))/R/15,b=new Date(y,m,d).getTime(),t=h=>b+h*36e5;
+const sr=noon-T(.833),ss=noon+T(.833);let fa=noon-T(18),is=noon+T(17);if(isNaN(fa))fa=sr-1.5;if(isNaN(is))is=ss+1.5;
+return{fajr:t(fa),shuruq:t(sr),dhuhr:t(noon),asr:t(asr),maghrib:t(ss),isha:t(is)}}
+const nd=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+function wins(k,d){const a=times(d),b=times(nd(d,1));return k=='kh'?[[a.dhuhr,a.maghrib],[a.maghrib,b.fajr]]:[[a.fajr-36e5,a.asr],[a.asr,b.fajr]]}
+const key=(d,w,s)=>dk(d)+'|'+w+'|'+s;
+function cur(w,now){const t=nd(new Date(now),0),k=W[w].k;for(const[d,s]of[[t,0],[t,1],[nd(t,-1),1]]){const x=wins(k,d)[s];if(now>=x[0]&&now<x[1]&&!log[key(d,w,s)])return{d,s}}return null}
+function missed(w){const now=Date.now(),t=nd(new Date(),0),out=[];for(let i=7;i>=0;i--){const d=nd(t,-i),x=wins(W[w].k,d);for(let s=0;s<2;s++)if(x[s][1]<now&&x[s][0]>since-864e5&&x[s][1]>since&&!log[key(d,w,s)])out.push({d,s,w})}return out}
+function finish(w){const c=cur(w,Date.now());let msg;if(c){log[key(c.d,w,c.s)]={t:Date.now(),h:'ok'};msg='Séance validée dans les horaires ✓'}else{const m=missed(w)[0];if(m){log[key(m.d,w,m.s)]={t:Date.now(),h:'rat'};msg='Séance rattrapée ✓'}else{log['x|'+w+'|'+Date.now()]={t:Date.now(),h:'x'};msg='Terminé (hors créneau, sans retard à rattraper)'}}ls.s('wm_log',log);return msg}
+function vib(){try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
+function save(){ls.s('wm_run',run)}
+function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));$('#loc').textContent=pos.def?'Position par défaut : Paris (autorisez la localisation dans l’onglet Prières)':'Position : '+pos.lat.toFixed(2)+', '+pos.lng.toFixed(2);
+({w:vW,s:vS,p:vP,q:vQ})[tab]()}
+function vW(){if(run)return vRun();const now=Date.now();let h='';for(const w in W){const o=W[w],c=cur(w,now),x=wins(o.k,nd(new Date(),0));
+h+=`<div class="card"><div class="row"><h3>${o.n}</h3><span class="tag${c?'':' w'}">${c?'créneau ouvert':'hors créneau'}</span></div><div class="mu">${o.s.length-2} étapes<br>① ${SES[o.k][0]} (${hm(x[0][0])}–${hm(x[0][1])})<br>② ${SES[o.k][1]} (${hm(x[1][0])}–${hm(x[1][1])})</div><button class="p" style="margin-top:10px;width:100%" onclick="start('${w}')">Commencer</button></div>`}
+$('#v').innerHTML=h}
+function start(w){run={w,i:0,c:0};save();render()}
+function vRun(){const o=W[run.w],st=o.s[run.i],n=st[0],last=run.i==o.s.length-1;
+$('#v').innerHTML=`<div class="card"><div class="row"><b>${o.n}</b><button onclick="quit()">✕ Quitter</button></div><div class="mu" style="margin:6px 0">Étape ${run.i+1} / ${o.s.length}</div><div class="bar"><i style="width:${(run.i/o.s.length)*100}%"></i></div><div class="ar">${st[1]}</div><div class="mu" style="text-align:center">${st[2]}</div><button class="cnt" onclick="tap()">${run.c} / ${n}</button><div class="row"><button onclick="go(-1)" ${run.i?'':'disabled'}>← Précédent</button><button onclick="run.c=0;save();render()">↺</button><button onclick="go(1)">${last?'Terminer':'Suivant →'}</button></div></div>`}
+function tap(){const n=W[run.w].s[run.i][0];run.c++;vib();save();if(run.c>=n){render();setTimeout(()=>go(1),250)}else render()}
+function go(d){const L=W[run.w].s.length;if(run.i+d>=L){const m=finish(run.w);run=null;save();$('#v').innerHTML=`<div class="card"><h3>Wird terminé</h3><p>${m}</p><button class="p" onclick="render()">Retour</button></div>`;return}if(run.i+d<0)return;run.i+=d;run.c=0;save();render()}
+function quit(){if(confirm&&0){}run=null;save();render()}
+function vS(){let h='<div class="card"><h3>À rattraper</h3>',any=0;for(const w in W)for(const m of missed(w)){any=1;const x=wins(W[w].k,m.d)[m.s];h+=`<div class="row" style="margin:8px 0"><div>${W[w].n} — ${m.d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}<div class="mu">${SES[W[w].k][m.s]}</div></div><button onclick="mark('${key(m.d,w,m.s)}')">Fait</button></div>`}
+if(!any)h+='<div class="mu">Rien à rattraper 🎉</div>';h+='</div><div class="card"><h3>Suivi (7 derniers jours)</h3>';
+for(let i=0;i<7;i++){const d=nd(new Date(),-i);let r='';for(const w in W)for(let s=0;s<2;s++){const l=log[key(d,w,s)],x=wins(W[w].k,d)[s];let t,c='tag w';if(l){t=l.h=='ok'?'✓ à l’heure':'↻ rattrapé';c='tag'}else if(x[1]<Date.now()&&x[1]>since)t='✗ manqué';else if(x[0]>Date.now()||x[1]<=since)t='·';else t='en cours';r+=`<span class="${c}" style="margin:2px">${W[w].n.replace('Al-','')} ${s+1} ${t}</span>`}h+=`<div style="margin:8px 0"><b>${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'})}</b><br>${r}</div>`}
+$('#v').innerHTML=h+'</div>'}
+function mark(k){log[k]={t:Date.now(),h:'rat'};ls.s('wm_log',log);render()}
+function vP(){const t=times(new Date()),L=[['Fajr',t.fajr],['Lever du soleil',t.shuruq],['Dhuhr',t.dhuhr],['Asr',t.asr],['Maghrib',t.maghrib],['Isha',t.isha]],now=Date.now(),nx=L.findIndex(x=>x[1]>now);
+$('#v').innerHTML='<div class="card"><h3>Horaires du jour</h3>'+L.map((x,i)=>`<div class="row card ${i==nx?'hi':''}" style="margin:6px 0"><span>${x[0]}</span><b>${hm(x[1])}</b></div>`).join('')+'</div><button class="p" style="width:100%" onclick="loc()">📍 Utiliser ma position</button><p class="mu">Calcul local : Fajr 18°, Isha 17°, Asr standard.</p>'}
+function loc(){if(!navigator.geolocation){alert('Localisation indisponible');return}navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude};ls.s('wm_pos',pos);render()},()=>alert('Localisation refusée : position par défaut conservée.'),{timeout:10000})}
+function qb(){const a=pos.lat,b=21.4225,dl=(39.8262-pos.lng)*R;return(Math.atan2(Math.sin(dl),Math.cos(a*R)*Math.tan(b*R)-Math.sin(a*R)*Math.cos(dl))/R+360)%360}
+function vQ(){const q=qb();$('#v').innerHTML=`<div class="card" style="text-align:center"><h3>Direction de la Qibla : ${q.toFixed(0)}°</h3><div id="dial"><span class="n" style="top:2px;left:50%;transform:translateX(-50%)">N</span><div id="arrow"><b>🕋</b></div></div><div class="mu" id="hd">Activez la boussole pour une orientation en direct.</div><button class="p" style="margin-top:10px" onclick="comp()">Activer la boussole</button></div>`;setArrow(q)}
+function setArrow(r){const a=$('#arrow');if(a)a.style.transform=`rotate(${r}deg)`}
+async function comp(){try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){if(await DeviceOrientationEvent.requestPermission()!=='granted')return}}catch(e){}
+const h=e=>{let c=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?360-e.alpha:null);if(c==null)return;hd=c;const q=qb();setArrow(q-c);const d=$('#hd');if(d)d.textContent=Math.abs(((q-c+540)%360)-180)<5?'✓ Vous faites face à la Qibla':'Tournez-vous jusqu’à ce que la flèche pointe vers le haut'};
+window.addEventListener('deviceorientationabsolute',h,true);window.addEventListener('deviceorientation',h,true)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+render();setInterval(()=>{if(tab=='p'||(tab=='w'&&!run))render()},60000);
+</script></body></html>
